@@ -19,12 +19,16 @@ A premium, dark-themed gym website built with **HTML**, **CSS**, **XML**, **XSL*
 
 ## 📸 Preview
 
-| Page | Description |
-|------|-------------|
-| **Home** | Hero banner, feature highlights, and CTA to explore services |
-| **Services** | Service cards (PT, Classes, Nutrition) + membership pricing table |
-| **About** | Our story, founders, trainers, mission, and contact info |
-| **Programs** | XML-driven program catalogue rendered with XSL transformation |
+### 🏠 Home Page
+![Home — Hero Section](screenshots/home-hero.webp)
+![Home — Features & Programs](screenshots/home-features.png)
+
+### 💪 Services Page
+![Services — Cards, Membership Plans & Pricing](screenshots/services-full.png)
+
+### 👥 About Page
+![About — Hero Banner](screenshots/about-hero.png)
+![About — Founders, Trainers & Contact](screenshots/about-team.png)
 
 ---
 
@@ -82,12 +86,12 @@ All you need is a modern web browser (Chrome, Firefox, Edge, etc.).
 
 1. **Clone the repo**
    ```bash
-   git clone https://github.com/YOUR_USERNAME/iron-pulse-gym.git
+   git clone https://github.com/SyedAbdullah26/Woking_Sample_Gym_Website.git
    ```
 
 2. **Open in browser**
    ```bash
-   cd iron-pulse-gym
+   cd Woking_Sample_Gym_Website
    ```
    Double-click `index.html` or use a local server:
    ```bash
