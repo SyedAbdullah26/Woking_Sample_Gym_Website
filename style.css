@@ -31,20 +31,57 @@
   --transition: 0.3s ease;
 }
 
-/* 3. ANIMATION — simple fade-in on page load */
+/* 3. ANIMATIONS */
 @keyframes fadeInUp {
   from {
     opacity: 0;
     transform: translateY(20px);
   }
-
   to {
     opacity: 1;
     transform: translateY(0);
   }
 }
 
-/* 4. GLOBAL RESET & BASE STYLES */
+@keyframes shimmer {
+  0% { background-position: -200% center; }
+  100% { background-position: 200% center; }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { box-shadow: 0 0 8px rgba(230, 57, 70, 0.3); }
+  50% { box-shadow: 0 0 20px rgba(230, 57, 70, 0.6); }
+}
+
+@keyframes divider-expand {
+  from { width: 0; }
+  to { width: 80px; }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+/* 4. CUSTOM SCROLLBAR */
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-dark);
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, var(--accent), var(--accent-blue));
+  border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #ff1a2e, var(--accent-blue-glow));
+}
+
+/* 5. GLOBAL RESET & BASE STYLES */
 
 *,
 *::before,
@@ -82,18 +119,21 @@ img {
   display: block;
 }
 
-/* 5. NAVIGATION BAR — stays at the top of the page */
+/* 6. NAVIGATION BAR — glassmorphism sticky nav */
 
 .navbar {
   display: flex;
   justify-content: space-between;
   align-items: center;
   padding: 1rem 2.5rem;
-  background: rgba(8, 9, 13, 0.95);
-  border-bottom: 1px solid var(--border-color);
+  background: rgba(8, 9, 13, 0.8);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
   position: sticky;
   top: 0;
   z-index: 100;
+  transition: background var(--transition);
 }
 
 /* logo text styling */
@@ -104,11 +144,13 @@ img {
   letter-spacing: 2px;
   text-transform: uppercase;
   color: var(--text-primary);
+  text-shadow: 0 0 20px rgba(255, 255, 255, 0.1);
 }
 
-/* the "Pulse" part of the logo gets the accent colour */
+/* the "Pulse" part of the logo gets the accent colour with glow */
 .navbar .logo span {
   color: var(--accent);
+  text-shadow: 0 0 15px rgba(230, 57, 70, 0.4);
 }
 
 /* navigation links row */
@@ -125,10 +167,29 @@ img {
   text-transform: uppercase;
   letter-spacing: 1.5px;
   padding: 0.4rem 0;
+  position: relative;
   transition: color var(--transition);
 }
 
-/* simple colour change on hover */
+/* animated underline on hover */
+.nav-links a::after {
+  content: '';
+  position: absolute;
+  bottom: -2px;
+  left: 0;
+  width: 0;
+  height: 2px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-blue));
+  border-radius: 2px;
+  transition: width 0.35s ease;
+}
+
+.nav-links a:hover::after,
+.nav-links a.active::after {
+  width: 100%;
+}
+
+/* colour change on hover */
 .nav-links a:hover {
   color: var(--text-primary);
 }
@@ -138,7 +199,7 @@ img {
   color: var(--accent);
 }
 
-/* 6. HERO BANNER — full-width centred banner with background image */
+/* 7. HERO BANNER — full-width centred banner with background image */
 
 .hero {
   display: flex;
@@ -146,7 +207,7 @@ img {
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: 10rem 2rem;
+  padding: 12rem 2rem 10rem;
   border-bottom: 1px solid var(--border-color);
   background-size: cover;
   background-position: center;
@@ -154,7 +215,7 @@ img {
   position: relative;
 }
 
-/* dark overlay so text stays readable over any background image */
+/* dark gradient overlay for readability */
 .hero::before {
   content: '';
   position: absolute;
@@ -162,7 +223,12 @@ img {
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(8, 9, 13, 0.75);
+  background: linear-gradient(
+    180deg,
+    rgba(8, 9, 13, 0.6) 0%,
+    rgba(8, 9, 13, 0.75) 50%,
+    rgba(8, 9, 13, 0.95) 100%
+  );
   z-index: 0;
 }
 
@@ -185,16 +251,20 @@ img {
   background-image: url('images/hero-about.png');
 }
 
-/* main heading — large, bold, white */
+/* main heading — large, bold, with gradient text */
 .hero h1 {
   font-family: 'Outfit', sans-serif;
-  font-size: 4rem;
+  font-size: 4.2rem;
   font-weight: 900;
   text-transform: uppercase;
-  letter-spacing: 4px;
+  letter-spacing: 5px;
   margin-bottom: 1.2rem;
-  color: #ffffff;
+  background: linear-gradient(135deg, #ffffff 0%, #e0e0e0 50%, var(--accent-blue-glow) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
   animation: fadeInUp 0.8s ease both;
+  text-shadow: none;
 }
 
 /* subtitle text below the heading */
@@ -206,7 +276,7 @@ img {
   animation: fadeInUp 0.8s ease 0.2s both;
 }
 
-/* 7. BUTTONS — primary (solid) and outline variants */
+/* 8. BUTTONS — primary (solid) and outline variants */
 
 .btn {
   display: inline-block;
@@ -221,20 +291,38 @@ img {
   cursor: pointer;
   transition: all var(--transition);
   animation: fadeInUp 0.8s ease 0.4s both;
+  position: relative;
+  overflow: hidden;
 }
 
-/* solid red button */
+/* shimmer sweep effect on buttons */
+.btn::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.15), transparent);
+  transition: left 0.5s ease;
+}
+
+.btn:hover::before {
+  left: 100%;
+}
+
+/* solid red button with glow */
 .btn-primary {
-  background: var(--accent);
+  background: linear-gradient(135deg, var(--accent), #c0293a);
   color: #fff;
-  box-shadow: 0 4px 15px rgba(230, 57, 70, 0.3);
+  box-shadow: 0 4px 20px rgba(230, 57, 70, 0.35);
 }
 
 .btn-primary:hover {
-  background: #ff1a2e;
+  background: linear-gradient(135deg, #ff1a2e, var(--accent));
   color: #fff;
   transform: translateY(-3px);
-  box-shadow: 0 6px 20px rgba(230, 57, 70, 0.4);
+  box-shadow: 0 8px 30px rgba(230, 57, 70, 0.5);
 }
 
 /* transparent button with red border */
@@ -248,9 +336,10 @@ img {
   background: var(--accent);
   color: #fff;
   transform: translateY(-3px);
+  box-shadow: 0 8px 25px rgba(230, 57, 70, 0.3);
 }
 
-/* 8. REUSABLE SECTION LAYOUT */
+/* 9. REUSABLE SECTION LAYOUT */
 
 .section {
   padding: 5rem 2.5rem;
@@ -259,7 +348,7 @@ img {
   animation: fadeInUp 0.8s ease both;
 }
 
-/* section heading */
+/* section heading with gradient text */
 .section-title {
   font-family: 'Outfit', sans-serif;
   font-size: 2.2rem;
@@ -270,9 +359,10 @@ img {
   text-align: center;
 }
 
-/* the highlighted word inside section titles uses accent red */
+/* the highlighted word inside section titles uses accent red with glow */
 .section-title span {
   color: var(--accent);
+  text-shadow: 0 0 20px rgba(230, 57, 70, 0.3);
 }
 
 /* smaller text below the section title */
@@ -283,17 +373,19 @@ img {
   font-size: 1rem;
 }
 
-/* 9. DIVIDER — small coloured bar under section titles */
+/* 10. DIVIDER — animated gradient bar under section titles */
 
 .divider {
   width: 80px;
   height: 4px;
-  background: linear-gradient(90deg, var(--accent), var(--accent-blue));
+  background: linear-gradient(90deg, var(--accent), var(--accent-blue-glow), var(--accent));
+  background-size: 200% auto;
   border-radius: 4px;
   margin: 0 auto 2rem;
+  animation: shimmer 3s linear infinite, divider-expand 0.6s ease both;
 }
 
-/* 10. FOOTER */
+/* 11. FOOTER */
 
 .footer {
   text-align: center;
@@ -302,6 +394,19 @@ img {
   color: var(--text-secondary);
   font-size: 0.85rem;
   margin-top: 3rem;
+  position: relative;
+}
+
+/* gradient glow line at top of footer */
+.footer::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 200px;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--accent), var(--accent-blue), transparent);
 }
 
 /* 
@@ -309,7 +414,7 @@ img {
    Styles specific to the homepage (index.html)
 */
 
-/* 11. FEATURE LIST — pill-shaped selling points on the homepage */
+/* 12. FEATURE LIST — pill-shaped selling points on the homepage */
 
 .feature-list {
   list-style: none;
@@ -320,7 +425,7 @@ img {
   margin-bottom: 3rem;
 }
 
-/* each feature pill — dark card style */
+/* each feature pill — dark card style with gradient border on hover */
 .feature-list li {
   background: var(--bg-card);
   border: 1px solid var(--border-color);
@@ -332,19 +437,22 @@ img {
   display: flex;
   align-items: center;
   gap: 0.6rem;
+  position: relative;
 }
 
-/* hover: blue border and slight lift */
+/* hover: blue border glow and lift */
 .feature-list li:hover {
   border-color: var(--accent-blue);
   transform: translateY(-4px);
-  box-shadow: 0 4px 15px rgba(58, 134, 255, 0.15);
+  box-shadow: 0 4px 20px rgba(58, 134, 255, 0.2), 0 0 0 1px rgba(58, 134, 255, 0.1);
+  background: var(--bg-card-hover);
 }
 
 /* icon colour inside feature pills */
 .feature-list li .icon {
   color: var(--accent-blue-glow);
   font-size: 1.2rem;
+  filter: drop-shadow(0 0 6px rgba(79, 172, 254, 0.4));
 }
 
 /* 
@@ -352,11 +460,12 @@ img {
    Styles specific to the services page (services.html)
 */
 
-/* 12. MEMBERSHIP TABLE — pricing plans on the services page */
+/* 13. MEMBERSHIP TABLE — pricing plans on the services page */
 
 .table-container {
   overflow-x: auto;
   margin-top: 2rem;
+  border-radius: var(--radius);
 }
 
 table {
@@ -365,7 +474,7 @@ table {
   background: var(--bg-card);
   border-radius: var(--radius);
   overflow: hidden;
-  box-shadow: var(--shadow);
+  box-shadow: var(--shadow), 0 0 30px rgba(58, 134, 255, 0.05);
   border: 1px solid var(--border-color);
 }
 
@@ -389,6 +498,7 @@ tbody td {
   padding: 1rem 1.5rem;
   border-bottom: 1px solid var(--border-color);
   font-size: 0.95rem;
+  transition: all var(--transition);
 }
 
 tbody tr:last-child td {
@@ -400,18 +510,23 @@ tbody tr:nth-child(even) {
   background: rgba(255, 255, 255, 0.03);
 }
 
-/* subtle highlight when hovering a row */
+/* highlight when hovering a row */
 tbody tr:hover {
   background: rgba(58, 134, 255, 0.08);
 }
 
-/* price column stands out in blue */
+tbody tr:hover td {
+  color: var(--text-primary);
+}
+
+/* price column stands out in blue with glow */
 tbody td:last-child {
   color: var(--accent-blue-glow);
   font-weight: 700;
+  text-shadow: 0 0 10px rgba(79, 172, 254, 0.3);
 }
 
-/* 13. SERVICE CARDS — three cards in a row on the services page */
+/* 14. SERVICE CARDS — three cards in a row on the services page */
 
 .cards-grid {
   display: flex;
@@ -427,21 +542,45 @@ tbody td:last-child {
   padding: 2.5rem 2rem;
   flex: 1 1 280px;
   max-width: 340px;
-  transition: all var(--transition);
+  transition: all 0.4s ease;
+  position: relative;
+  overflow: hidden;
 }
 
-/* hover: blue border, lift up, and shadow */
+/* subtle gradient shine on top of cards */
+.card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent), var(--accent-blue));
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+/* hover: blue border, lift, glow, and top gradient line */
 .card:hover {
   border-color: var(--accent-blue);
-  transform: translateY(-6px);
-  box-shadow: 0 8px 30px rgba(58, 134, 255, 0.12);
+  transform: translateY(-8px);
+  box-shadow: 0 12px 40px rgba(58, 134, 255, 0.15), 0 0 0 1px rgba(58, 134, 255, 0.1);
   background: var(--bg-card-hover);
 }
 
-/* emoji / icon at the top of each card */
+.card:hover::before {
+  opacity: 1;
+}
+
+/* emoji / icon at the top of each card with float animation on hover */
 .card-icon {
   font-size: 2.8rem;
   margin-bottom: 1.2rem;
+  transition: transform 0.4s ease;
+}
+
+.card:hover .card-icon {
+  animation: float 2s ease-in-out infinite;
 }
 
 .card h3 {
@@ -464,13 +603,13 @@ tbody td:last-child {
    Styles specific to the about page (about.html)
 */
 
-/* 14. ABOUT BLOCKS — mission, team, contact sections */
+/* 15. ABOUT BLOCKS — mission, team, contact sections */
 
 .about-block {
   margin-bottom: 3rem;
 }
 
-/* sub-headings in the about page — accent red */
+/* sub-headings in the about page — accent red with glow */
 .about-block h2 {
   font-family: 'Outfit', sans-serif;
   font-size: 1.5rem;
@@ -479,6 +618,7 @@ tbody td:last-child {
   text-transform: uppercase;
   letter-spacing: 1.5px;
   color: var(--accent);
+  text-shadow: 0 0 15px rgba(230, 57, 70, 0.2);
 }
 
 .about-block p {
@@ -504,17 +644,17 @@ tbody td:last-child {
   flex: 1 1 220px;
   max-width: 280px;
   text-align: center;
-  transition: all var(--transition);
+  transition: all 0.4s ease;
 }
 
-/* hover: blue border and lift */
+/* hover: blue border, lift, and glow */
 .trainer-card:hover {
   border-color: var(--accent-blue);
-  transform: translateY(-6px);
-  box-shadow: 0 8px 25px rgba(58, 134, 255, 0.15);
+  transform: translateY(-8px);
+  box-shadow: 0 12px 35px rgba(58, 134, 255, 0.18);
 }
 
-/* circular avatar with gradient background */
+/* circular avatar with animated gradient border */
 .trainer-avatar {
   width: 120px;
   height: 120px;
@@ -529,6 +669,13 @@ tbody td:last-child {
   font-weight: 900;
   color: #fff;
   overflow: hidden;
+  padding: 3px;
+  transition: box-shadow 0.4s ease, transform 0.4s ease;
+}
+
+.trainer-card:hover .trainer-avatar {
+  box-shadow: 0 0 25px rgba(230, 57, 70, 0.35), 0 0 25px rgba(58, 134, 255, 0.25);
+  transform: scale(1.05);
 }
 
 /* when there's a photo inside the avatar circle */
@@ -555,14 +702,20 @@ tbody td:last-child {
   letter-spacing: 1px;
 }
 
-/* contact info box with a blue top border */
+/* contact info box with gradient top border and glow */
 .contact-info {
   background: var(--bg-card);
   border: 1px solid var(--border-color);
-  border-top: 2px solid var(--accent-blue);
+  border-top: 3px solid transparent;
+  border-image: linear-gradient(90deg, var(--accent), var(--accent-blue)) 1;
   border-radius: var(--radius);
   padding: 2rem;
   margin-top: 1.5rem;
+  transition: all var(--transition);
+}
+
+.contact-info:hover {
+  box-shadow: 0 8px 30px rgba(58, 134, 255, 0.1);
 }
 
 .contact-info p {
@@ -573,4 +726,38 @@ tbody td:last-child {
 
 .contact-info strong {
   color: var(--text-primary);
+}
+
+/* 16. RESPONSIVE — mobile and tablet adjustments */
+
+@media (max-width: 768px) {
+  .navbar {
+    padding: 1rem 1.5rem;
+  }
+
+  .nav-links {
+    gap: 1rem;
+  }
+
+  .nav-links a {
+    font-size: 0.8rem;
+    letter-spacing: 1px;
+  }
+
+  .hero {
+    padding: 8rem 1.5rem 6rem;
+  }
+
+  .hero h1 {
+    font-size: 2.5rem;
+    letter-spacing: 3px;
+  }
+
+  .section {
+    padding: 3rem 1.5rem;
+  }
+
+  .section-title {
+    font-size: 1.7rem;
+  }
 }
